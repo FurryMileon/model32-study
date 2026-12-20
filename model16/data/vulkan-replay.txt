@@ -1,0 +1,14 @@
+device: NVIDIA GeForce RTX 5080, Vulkan 1.4.357
+window limit: 16777215 quads
+"runs/live-worker/proof-8446431234997872373": quads=394269 windows=705 atlas_texels=2877 model=60918 shifted=15248 cube=333351 fallback_model=0 fallback_cube=0 narrow=360269 wide=34000 max_palette_index=136005 palette_entries=137075 high_cube_offsets=0 packed_bytes=8004640 compared=1577076/1577076 different_vertices=0
+"runs/live-worker/proof-9501413303216348389": quads=363628 windows=645 atlas_texels=2472 model=49549 shifted=10100 cube=314079 fallback_model=0 fallback_cube=0 narrow=329628 wide=34000 max_palette_index=136000 palette_entries=111086 high_cube_offsets=0 packed_bytes=7299840 compared=1454512/1454512 different_vertices=0
+"m16-results/fixture": quads=8192 windows=1 atlas_texels=1 model=0 shifted=0 cube=0 fallback_model=6034 fallback_cube=2158 narrow=8192 wide=0 max_palette_index=49151 palette_entries=32768 high_cube_offsets=2158 packed_bytes=700160 compared=32768/32768 different_vertices=0
+total expected=3064356 compared=3064356 different_vertices=0 invalid_A=0 invalid_C=0
+position: differing_vertices=0 differing_values=0 max_abs=0 max_float_bit_steps=0
+uv: differing_vertices=0 differing_values=0 max_abs=0 max_float_bit_steps=0
+uv_bias: differing_vertices=0 differing_values=0 max_abs=0 max_float_bit_steps=0
+light: differing_vertices=0 differing_values=0 max_abs=0 max_float_bit_steps=0
+color: differing_vertices=0 differing_values=0 max_abs=0 max_float_bit_steps=0
+material: differing_vertices=0 differing_values=0 max_abs=0
+draw_id: differing_vertices=0 differing_values=0 max_abs=0
+PASS: exact bitwise vertex match

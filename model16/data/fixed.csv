@@ -1,0 +1,9 @@
+frame,comparison,changed_pixels,max_channel_diff,x,y,mae
+before,stock-repeat,82134,52,363,1306,0.03795100639308451
+before,stock-Model32,82147,52,363,1306,0.037951911022336825
+before,stock-Model16,0,0,,,0.0
+before,Model32-Model16,82147,52,363,1306,0.037951911022336825
+after,stock-repeat,0,0,,,0.0
+after,stock-Model32,17,1,859,487,1.182976714564698e-06
+after,stock-Model16,87285,107,434,1291,0.03999727776181919
+after,Model32-Model16,87302,107,434,1291,0.039998460738533755

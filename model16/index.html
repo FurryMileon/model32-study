@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101715">
+<title>Model16 · Moving color and light out of terrain records</title>
+<meta name="description" content="A follow-up to Model32 on Minecraft 26.4. Per-section palettes cut occupied geometry from 361 to 218 MiB, without a frame-rate gain in this test.">
+<meta property="og:title" content="Model16 · What if color and light lived outside the quad?">
+<meta property="og:description" content="218 MiB of terrain vs 361 MiB for Model32 on the same 32-chunk view. Vulkan measurements, vertex comparisons and relighting limits.">
+<meta property="og:image" content="https://furrymileon.github.io/model32-study/model16/assets/797619873a919719.webp">
+<link rel="stylesheet" href="../style.css">
+<style>
+body{margin:0}#model32-study{box-sizing:border-box;margin:auto;padding:30px clamp(15px,3vw,40px) 48px}
+#study-header h1{max-width:16em;line-height:1.06;letter-spacing:-.052em;text-wrap:balance;margin:28px 0 14px}
+nav,.links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;font-size:14px}
+nav{border-bottom:1px solid var(--line);padding:0 0 18px}nav a{text-decoration:none}
+nav strong{margin-right:auto;font:600 13px ui-monospace,monospace;letter-spacing:.08em}
+#hardware p.lead{max-width:820px}#hardware .figures div:last-child b{color:var(--warm)}
+#hardware .figures div:first-child{background:linear-gradient(120deg,#25432c,#19251f)}
+#hardware caption{text-align:left;padding:12px;font-weight:600}
+#hardware .links{margin:24px 0}#hardware .samplebox{grid-template-columns:repeat(3,1fr)}
+#hardware .selectors .seg{margin:0;gap:5px}#hardware .selectors label{flex-grow:0;min-width:210px}
+#hardware .selectors{justify-content:space-between}#hardware .layout{display:flex;gap:4px;margin:18px 0 6px}
+#hardware .layout div{display:flex;align-items:center;justify-content:center;flex:1;min-height:54px;padding:8px;border-radius:5px;background:#2c4335;color:var(--ink);font-size:14px;text-align:center}
+#hardware .layout div+div{background:#263d48}#hardware .layout small{display:block;margin-left:8px;color:var(--soft)}
+@media(max-width:600px){#hardware .samplebox b{font-size:16px}#hardware .samplebox{gap:6px}#hardware .layout small{margin:0}#hardware .layout div{display:block}nav strong{width:100%}#hardware .selectors label{width:100%}#hardware .selectors{gap:8px}}
+</style>
+<script defer src="gallery.js"></script><script defer src="compare.js"></script>
+</head>
+<body><main id="model32-study"><article id="hardware">
+<header id="study-header"><nav><strong>MODEL16 / FOLLOW-UP</strong><a href="../">← Model32 study</a><a href="https://github.com/FurryMileon/sodium/compare/experiment/model32...experiment/model16">Source diff ↗</a><a href="#data">Raw data ↓</a></nav>
+<h1>What if color and light lived outside the quad?</h1>
+<p class="lead">JellySquid suggested pulling per-vertex attributes out of the vertex format. I tried a palette shared by faces in a section. On the same view, geometry fell from <strong>361 to 218 MiB</strong>. Frame rate did not improve.</p></header>
+<div class="figures"><div><small>Occupied terrain vs Model32</small><b>−39.6%</b><small>Includes palettes, padding and model table</small></div><div><small>Physical cost per packed face</small><b>18.19 B</b><small>314,133 faces in the meadow fixture</small></div><div><small>Mean flight FPS vs Model32</small><b>−1.53%</b><small>One paired run · 32 chunks</small></div></div>
+<p class="meta">Minecraft 26.4 · Sodium 0.9.4 · Fabric Loader 0.20.1 · RTX 5080 · Ryzen 9 7950X3D · Vulkan · 3424 × 1399</p>
+<p class="fine">Independent AI-assisted experiment by FurryMileon. Not an official Sodium build. The <a href="../">original study</a> compares stock Sodium, Face40 and Model32. This follow-up uses a fresh Model32 timing baseline.</p>
+<section id="cost"><div class="over">01 / Measured cost</div><h2>Smaller meshes, similar frame times</h2>
+<div class="scroll"><table><caption>Vulkan · 3,391 visible sections · 32 chunks</caption><thead><tr><th>Metric</th><th>Model32</th><th>Model16</th><th>Change</th></tr></thead><tbody>
+<tr class="model"><td>Occupied geometry + table</td><td>360.99 MiB</td><td>218.11 MiB</td><td>−39.58%</td></tr>
+<tr><td>Reserved geometry + table</td><td>400.25 MiB</td><td>240.25 MiB</td><td>−39.98%</td></tr>
+<tr><td>Game VRAM · still</td><td>826.23 MiB</td><td>794.23 MiB</td><td>−3.87%</td></tr>
+<tr><td>Game VRAM · flight</td><td>906.23 MiB</td><td>874.23 MiB</td><td>−3.53%</td></tr>
+<tr><td>Still · mean FPS</td><td>1,249.3</td><td>1,209.4</td><td>−3.19%</td></tr>
+<tr><td>Flight · mean FPS</td><td>1,246.1</td><td>1,226.9</td><td>−1.53%</td></tr>
+<tr><td>Flight · 1% low</td><td>484.7</td><td>467.4</td><td>−3.56%</td></tr>
+<tr><td>Edits · mean FPS</td><td>1,238.3</td><td>1,231.1</td><td>−0.59%</td></tr>
+</tbody></table></div>
+<p>Stock Sodium used 842.07 MiB of geometry in the earlier 32-chunk diagnostic. Model16 used <strong>74.1% less geometry than stock</strong>. This is not a 74% reduction in total VRAM. The median process sample fell by just 32 MiB against Model32 here. Allocator reserve, other resources and drivers all affect that number.</p>
+<details><summary>Worker CPU and GPU timestamps</summary><p>Summed worker CPU time for nine sections and 148,736 logical vertices was 19.57 / 19.51 ms with Model32 and 19.69 / 20.31 ms with Model16. Each JVM ran 12 warmups and 12 measured rebuilds with four workers, identical block and light hashes, and identical per-section counts.</p>
+<p>In separate GPU diagnostics, the median SOLID interval went from 175.49 to 173.02 µs and CUTOUT from 340.19 to 351.23 µs. Both submitted 174 batches per frame. Model16 needs a dependent palette read; these measurements cannot tell whether the difference came from that read, color conversion or another cause.</p></details></section>
+<section id="layout"><div class="over">02 / Data layout</div><h2>16 bytes is the record, not the total</h2>
+<p>Model32 stored 8 bytes of geometry and material information, 8 bytes of light and 16 bytes of final color per visible face. Model16 keeps the geometry words and replaces the four complete corner values with references.</p>
+<div class="layout"><div>Geometry &amp; material <small>8 bytes</small></div><div>4 corner references <small>4 × 2 bytes</small></div></div>
+<p class="fine">Each reference points to an 8-byte palette entry: final ABGR color, packed light and padding. All four corners can differ. No change to the visibility decision or translucent sorting.</p>
+<p>The palette belongs to one section and one pass. It moves with the mesh, so arena relocation does not require pointer updates. Very large meshes use a second 16-byte record for wider offsets. Unsupported geometry retains exact fallback tails. No new Vulkan descriptor or per-block draw is required.</p>
+<p>In 398 real SOLID and CUTOUT meshes the records, palettes, tails and alignment occupied 5,714,400 bytes. Two tiny meshes grew relative to Model32. No mesh in this sample needed wide offsets.</p>
+<details><summary>Why updating the palette alone is unsafe</summary><p>Adding an invisible light source changed 580 corner light values in its section. The geometry and final colors stayed unchanged, but 2,046 references changed. Some corners that had shared one entry now needed different values. Overwriting that entry in place would affect unrelated corners. This prototype keeps Sodium’s build and upload lifecycle. It does not move AO calculation onto the GPU.</p></details></section>
+<section id="visual"><div class="over">03 / Visual checks</div><h2>Compare the captures</h2>
+<div class="selectors"><label>Camera and reference<select id="scene" aria-label="Camera and reference"></select></label><div class="seg"><button id="wipe" aria-pressed="true">Split image</button><button id="heat" aria-pressed="false">Difference ×8</button></div></div>
+<figure><div id="screen"><img id="rhs" src="assets/797619873a919719.webp" alt="Model16"><img id="lhs" src="assets/439aa94edd36a467.webp" alt="Model32"><div id="handle"></div><span id="ln">Model32</span><span id="rn">Model16</span><input type="range" id="split" min="0" max="100" step="0.25" value="50" aria-label="Screenshot divider"></div><figcaption id="where"></figcaption></figure>
+<div class="samplebox" aria-live="polite"><div><b id="changed"></b><small>Changed pixels</small></div><div><b id="peak"></b><small>Peak channel Δ</small></div><div><b id="mae"></b><small>Mean absolute error</small></div></div>
+<p>The Vulkan meadow comparison fixes the random lightmap flicker factor at 1.4 for both builds. The original stock and Model16 images matched before editing. After 374 changes, 87,285 pixels differed in the leftmost 912 columns; the largest difference was on animated water. The central meadow still matched. OpenGL was a compatibility check without that lighting control.</p>
+<h3>3,064,356 vertex outputs matched stock bit for bit</h3>
+<p>The first Vulkan replay found a one-float-step color difference from hardware RGBA8_UNORM. The final shader compensates for rounding in the reciprocal of 255 with a fused multiply-add. All decoded fields then matched in an independent RTX 5080 replay of 757,897 real face references plus 8,192 fallback quads, including wide offsets. This tests attributes, not rasterization. <a href="data/vulkan-replay.txt">Replay output ↗</a></p></section>
+<section id="data"><div class="over">04 / Method &amp; evidence</div><h2>One machine, one timing pair</h2>
+<p>Linux · NVIDIA 620.85.02 · Java 25.0.5.1 · four builders · simulation distance 5 · VSync off · no third-party renderers. Each client started with a byte-matched copy of a prepared, non-flat save. We recorded 30 seconds each of stationary viewing, a 192-block flight out and back, and repeated edits. All 600 X coordinates matched; the visible-section count differed by one on one tick.</p>
+<p>Intervals were measured after consecutive main-surface presents. The 1% low uses the mean duration of the slowest 1% of intervals. GPU timestamp diagnostics ran separately. One pair cannot establish a reliable performance regression or speedup.</p>
+<div class="links"><a href="data/windows.csv">Timing summary</a><a href="data/frames.zip">Raw intervals, routes &amp; NVML</a><a href="data/memory.csv">Arena snapshots</a><a href="data/gpu.csv">Pass timings</a><a href="data/cpu.txt">Worker CPU</a><a href="data/mesh-layout.csv">Per-mesh cost</a><a href="data/light-delta.csv">Lighting changes</a><a href="data/fixed.csv">Flicker control</a><a href="data/images.csv">Image differences</a><a href="data/clients.csv">Input hashes</a></div>
+<p class="verdict"><strong>Conclusion:</strong> Model16 is the better memory format on this workload. Model32 remains the faster baseline. The choice matters most when geometry storage is the limiting resource.</p>
+<p><a href="../">Original Model32 report</a> · <a href="https://github.com/FurryMileon/sodium/tree/experiment/model16">Source branch</a></p></section></article></main></body></html>

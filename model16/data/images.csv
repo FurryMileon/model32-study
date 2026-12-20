@@ -1,0 +1,6 @@
+reference,candidate,frame,changed,mae,peak,x,y
+publish-fix,m16c-image,after.png,87302,0.039998460738533755,107,434,1291
+publish-fix,m16c-image,before.png,82147,0.037951911022336825,52,363,1306
+model32-bind,m16c-bind,terrain.png,134770,0.04246809859735147,46,908,1069
+publish-gl,m16c-gl,after.png,543600,0.07461757842161401,81,287,1338
+publish-gl,m16c-gl,before.png,684381,0.110764127803794,109,436,1290

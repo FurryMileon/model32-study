@@ -1,0 +1,6 @@
+Sections: -4,4,3;-4,4,4;-4,4,5;-3,4,3;-3,4,4;-3,4,5;-2,4,3;-2,4,4;-2,4,5
+Input hashes (blocks, sky light, block light): 8a03d3bcf918d1a3,7a698925f678d3c3,a8894a35f225fb5d, workers: 4, jobs/batch: 9, vertices/batch: 148736
+runs/publish-worker1/console.log: n=12 median=19.571 ms IQR=19.460–19.936 ms range=18.920–21.254 ms observed_delta=+0.0% half_medians=19.633,19.537 ms
+runs/publish-worker2/console.log: n=12 median=19.510 ms IQR=18.730–19.953 ms range=18.449–23.106 ms observed_delta=-0.3% half_medians=18.683,20.055 ms
+runs/m16c-mesh/console.log: n=12 median=19.687 ms IQR=19.321–19.854 ms range=19.114–20.101 ms observed_delta=+0.6% half_medians=19.829,19.471 ms
+runs/m16c-mesh2/console.log: n=12 median=20.307 ms IQR=19.945–20.940 ms range=19.426–24.712 ms observed_delta=+3.8% half_medians=20.038,20.619 ms
